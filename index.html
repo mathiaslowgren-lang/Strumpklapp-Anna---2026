@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>En julklapp till dig ❤️</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #353044, #11121c 75%);
+      color: #f9f2e7;
+      font-family: Georgia, serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      padding: 36px 22px;
+    }
+
+    .eyebrow {
+      color: #e5c58b;
+      font: 12px Arial, sans-serif;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(30px, 8vw, 46px);
+      line-height: 1.2;
+      margin: 28px auto;
+    }
+
+    p {
+      font-size: 17px;
+      line-height: 1.75;
+      margin: 17px auto;
+      max-width: 360px;
+    }
+
+    button, .cta {
+      display: inline-block;
+      background: #e5c58b;
+      color: #191823;
+      border: 0;
+      border-radius: 9px;
+      padding: 15px 22px;
+      margin: 10px 5px;
+      font: 600 15px Arial, sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button:hover, .cta:hover {
+      background: #f4dba7;
+    }
+
+    button:focus-visible, .cta:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+
+    .alt {
+      background: transparent;
+      border: 1px solid #e5c58b;
+      color: #e5c58b;
+    }
+
+    .alt:hover {
+      background: #353044;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+      max-width: 310px;
+      margin: 25px auto;
+    }
+
+    .choices button {
+      margin: 0;
+      padding: 21px 12px;
+      font-size: 20px;
+    }
+
+    .choices small {
+      display: block;
+      font: 13px Arial, sans-serif;
+      margin-top: 8px;
+      color: #403629;
+    }
+
+    .line {
+      height: 1px;
+      width: 55px;
+      background: #c9aa72;
+      margin: 27px auto;
+    }
+
+    .scene {
+      animation: fadeIn 0.5s ease both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .count {
+      font-size: 80px;
+      color: #e5c58b;
+      margin: 55px 0;
+    }
+
+    .steps {
+      font: 12px Arial, sans-serif;
+      color: #c3b9a9;
+      margin-bottom: 28px;
+    }
+
+    .gold { color: #e5c58b; }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <div id="scene" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const scene = document.getElementById("scene");
+    let choice = "";
+    let timer = null;
+
+    function show(html) {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      scene.innerHTML = '<div class="scene">' + html + '</div>';
+    }
+
+    function on(id, fn) {
+      document.getElementById(id).addEventListener("click", fn);
+    }
+
+    // STEG 1: VÄLKOMMEN
+    function welcome() {
+      show(`
+        <div class="eyebrow">En julklapp bara till dig</div>
+        <h1>God jul,<br>älskling!</h1>
+        <div class="line"></div>
+        <p>Jag har planerat en kväll för oss två.</p>
+        <p>Du får bestämma hur den börjar,
+        men resten är en överraskning.</p>
+        <button id="open">Öppna min julklapp</button>
+      `);
+      on("open", choose);
+    }
+
+    // STEG 2: MAT ELLER SPRIT
+    function choose() {
+      show(`
+        <div class="steps">STEG 2 AV 5</div>
+        <div class="eyebrow">20 oktober 2027 · kl. 17.00</div>
+        <h1>Mat eller sprit?</h1>
+        <p>Vad är du mest sugen på?</p>
+
+        <div class="choices">
+          <button id="food">
+            Mat
+            <small>En god middag tillsammans</small>
+          </button>
+
+          <button id="drink">
+            Sprit
+            <small>Cocktails på en trevlig bar</small>
+          </button>
+        </div>
+      `);
+
+      on("food", () => confirmChoice("Mat"));
+      on("drink", () => confirmChoice("Sprit"));
+    }
+
+    // STEG 3: BEKRÄFTELSE
+    function confirmChoice(c) {
+      choice = c;
+
+      const message = c === "Mat"
+        ? "Då börjar vi med en middag för två i närheten av Djurgården."
+        : "Då börjar vi med cocktails tillsammans på en trevlig bar.";
+
+      show(`
+        <div class="steps">STEG 3 AV 5</div>
+        <div class="eyebrow">Du valde ${c}</div>
+        <h1>Kl. 17.00</h1>
+        <div class="line"></div>
+        <p>${message}</p>
+        <p>Men kvällen slutar inte där...</p>
+
+        <button id="next">Vad händer sedan?</button>
+        <br>
+        <button id="back" class="alt">Ändra mitt val</button>
+      `);
+
+      on("next", countdown);
+      on("back", choose);
+    }
+
+    // NEDRÄKNING
+    function countdown() {
+      show(`
+        <div class="eyebrow">Är du redo?</div>
+        <div class="count" id="number">3</div>
+        <p>Din överraskning väntar...</p>
+      `);
+
+      let n = 3;
+
+      timer = setInterval(() => {
+        n--;
+
+        if (n === 0) {
+          clearInterval(timer);
+          timer = null;
+          reveal();
+        } else {
+          document.getElementById("number").textContent = n;
+        }
+      }, 950);
+    }
+
+    // STEG 4: KONSERTÖVERRASKNING
+    function reveal() {
+      show(`
+        <div class="steps">STEG 4 AV 5</div>
+        <div class="eyebrow">Kvällens överraskning</div>
+
+        <h1>
+          Ministry of<br>
+          <span class="gold">Sound Classical</span>
+        </h1>
+
+        <div class="line"></div>
+
+        <p>Vi ska på konsert på Cirkus i Stockholm!</p>
+
+        <p class="gold">20 oktober 2027</p>
+
+        <p>En kväll med musik, dans och oss två.</p>
+
+        <a
+          class="cta"
+          href="https://luger.se/ministry-of-sound-classical/"
+          target="_self">
+          Se konserten
+        </a>
+
+        <br>
+
+        <button id="finish" class="alt">
+          Fortsätt
+        </button>
+      `);
+
+      on("finish", finish);
+    }
+
+    // STEG 5: AVSLUTNING
+    function finish() {
+      show(`
+        <div class="steps">STEG 5 AV 5</div>
+        <div class="eyebrow">Till dig, från mig</div>
+
+        <h1>God jul,<br>älskling!</h1>
+
+        <div class="line"></div>
+
+        <p>Den 20 oktober är vår kväll.</p>
+
+        <p>
+          Du väljer hur vi börjar.<br>
+          Jag tar hand om resten.
+        </p>
+
+        <p class="gold" style="font-size:25px">
+          Puss,<br>
+          Mathias
+        </p>
+
+        <button id="again">
+          Upplev julklappen igen
+        </button>
+      `);
+
+      on("again", welcome);
+    }
+
+    welcome();
+  </script>
+</body>
+</html>
